@@ -1,0 +1,17 @@
+yaml
+version: 2
+updates:
+  # Keep GitHub Actions (actions/checkout@v4 etc.) up to date
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    groups:
+      actions:
+        patterns: ["*"]   # bundle all action bumps into one PR
+
+  # Example: git submodules
+  - package-ecosystem: "gitsubmodule"
+    directory: "/"
+    schedule:
+      interval: "daily"
