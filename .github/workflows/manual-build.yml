@@ -32,10 +32,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ inputs.python-version }}
 
@@ -46,7 +46,7 @@ jobs:
         run: uv run python setup.py build_exe
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mkv-muxing-batch-gui-windows64
           path: build/
@@ -58,7 +58,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install system libraries
         # PySide6/Qt (xcb platform plugin) and MKVToolNix's own dependencies
@@ -81,7 +81,7 @@ jobs:
             libxcb-xfixes0
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@v7
         with:
           python-version: ${{ inputs.python-version }}
 
@@ -92,7 +92,7 @@ jobs:
         run: uv run python setup.py build_exe
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mkv-muxing-batch-gui-linux
           path: build/
@@ -111,7 +111,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Download build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: dist
 
