@@ -1,10 +1,15 @@
-name: Manual Build
+name: Build
 
 # Manual trigger only - this workflow never runs on push/PR/schedule.
-# Kick it off from the "Actions" tab -> "Manual Build" -> "Run workflow".
+# Start it from the "Actions" tab -> "Build" -> "Run workflow" and type the
+# release tag to publish (e.g. 3.0.1).
 on:
   workflow_dispatch:
     inputs:
+      tag:
+        description: "Release tag to create (e.g. 3.0.1)"
+        required: true
+        type: string
       target:
         description: "Which platform(s) to build"
         required: true
@@ -18,7 +23,7 @@ on:
         description: "Python version to build with"
         required: true
         type: string
-        default: "3.12"
+        default: "3.15"
 
 jobs:
   build-windows:
@@ -92,3 +97,38 @@ jobs:
           name: mkv-muxing-batch-gui-linux
           path: build/
           if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: [build-windows, build-linux]
+    # Release whatever built successfully; skip if a build failed.
+    if: ${{ !cancelled() && !contains(needs.*.result, 'failure') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.tag }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+
+      - name: Zip builds
+        run: |
+          mkdir -p release
+          cd dist
+          for d in */; do
+            d=${d%/}
+            (cd "$d" && zip -qr "../../release/${d}.zip" .)
+          done
+          ls -l ../release
+
+      - name: Create release
+        run: |
+          gh release create "$TAG" release/*.zip \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "$TAG" \
+            --generate-notes
